@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxograma Visual da Rede de Atendimento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: #f8f9fc;
+            min-height: 100vh;
+            padding: 0;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #1a202c;
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .controls {
+            background: white;
+            padding: 1rem 2rem 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: white;
+            color: #475569;
+        }
+
+        .btn-primary {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+
+        .btn-secondary {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .btn-info {
+            background: #fef3c7;
+            border-color: #fde68a;
+            color: #92400e;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-color: #94a3b8;
+        }
+
+        .flowchart {
+            padding: 2rem;
+            overflow-x: auto;
+        }
+
+        .flow-section {
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .section-title {
+            background: #f8fafc;
+            color: #1e293b;
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .section-title:hover {
+            background: #f1f5f9;
+            border-left-color: #2563eb;
+        }
+
+        .section-title .emoji {
+            font-size: 1.25rem;
+        }
+
+        .flow-content {
+            padding-left: 0;
+        }
+
+        .flow-node {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 0.75rem 0 0 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .flow-node:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .flow-node.active {
+            background: #f0f9ff;
+            border-color: #3b82f6;
+        }
+
+        .node-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+        }
+
+        .node-content {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 0.9375rem;
+        }
+
+        .sub-node {
+            background: #f8fafc;
+            border-left: 3px solid #94a3b8;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.375rem;
+            font-size: 0.9375rem;
+            transition: all 0.2s ease;
+        }
+
+        .sub-node:hover {
+            background: #f1f5f9;
+            border-left-color: #64748b;
+        }
+
+        .criteria {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 0.5rem;
+            padding: 0.875rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: #92400e;
+        }
+
+        .criteria strong {
+            color: #78350f;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #cbd5e1;
+            margin: 0.5rem 0;
+            animation: none;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .visual-flow {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            margin-top: 2rem;
+        }
+
+        .flow-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .flow-box {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-width: 140px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .flow-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #94a3b8;
+        }
+
+        .flow-box.security {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .flow-box.health {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .flow-box.social {
+            border-color: #fed7aa;
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            font-size: 0.875rem;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 0.375rem;
+            border: 2px solid;
+        }
+
+        .search-box {
+            margin: 0;
+            padding: 1rem 2rem;
+            text-align: center;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .search-box input {
+            padding: 0.75rem 1rem;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.9375rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-box input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            header p {
+                font-size: 0.875rem;
+            }
+
+            .flowchart {
+                padding: 1rem;
+            }
+
+            .flow-row {
+                flex-direction: column;
+            }
+
+            .controls {
+                padding: 1rem;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                width: 100%;
+                font-size: 0.8125rem;
+            }
+
+            .flow-node {
+                margin-left: 0;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #94a3b8;
+            float: right;
+            font-size: 1.75rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fluxograma da Rede de Atendimento</h1>
+            <p>Sistema Integrado de Proteção à Mulher - Critérios Estaduais</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar no fluxograma..." onkeyup="searchFlow()">
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="expandAll()">Expandir Tudo</button>
+            <button class="btn btn-primary" onclick="collapseAll()">Recolher Tudo</button>
+            <button class="btn btn-secondary" onclick="showVisualFlow()">Visualizar Fluxo</button>
+            <button class="btn btn-info" onclick="showLegend()">Informações</button>
+            <button class="btn" onclick="resetHighlight()">Limpar Busca</button>
+        </div>
+
+        <div class="flowchart" id="flowchart">
+            <!-- Conteúdo será gerado dinamicamente -->
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const flowData = {
+            sections: [
+                {
+                    id: 1,
+                    title: "Entrada na Rede (Portas de Entrada)",
+                    emoji: "🚪",
+                    content: "Mulher procura ajuda",
+                    nodes: [
+                        "CIOP / 190 (critério: Lei Maria da Penha + Plano Estadual)",
+                        "Polícia Militar (PMP / NUPEVID)",
+                        "DEAM / Delegacia Estadual (critério Maria da Penha)",
+                        "Hospital Estadual (critério SESAU – violência sexual / violência física)",
+                        "SEAS (apoio psicossocial estadual)"
+                    ],
+                    criteria: "Lei Maria da Penha, Política Nacional, Plano Estadual → qualquer órgão deve poder acionar o restante da rede."
+                },
+                {
+                    id: 2,
+                    title: "Avaliação Inicial de Risco",
+                    emoji: "⚠️",
+                    content: "Entrada → Avaliação de risco",
+                    nodes: [
+                        "CIOP/PM realiza avaliação inicial de risco",
+                        "Delegacia avalia risco para medida protetiva",
+                        "Saúde avalia risco clínico/psicológico"
+                    ],
+                    criteria: "Lei Maria da Penha — proteção imediata | Plano Estadual — evitar revitimização e risco letal"
+                },
+                {
+                    id: 3,
+                    title: "Atuação de Segurança Pública (ESTADUAL)",
+                    emoji: "🚔",
+                    content: "Segurança Pública Estadual",
+                    subsections: [
+                        {
+                            title: "CIOP / 190",
+                            items: [
+                                "Atende imediatamente (critério Plano Estadual)",
+                                "Classifica risco",
+                                "Aciona viatura se risco alto",
+                                "Registra no sistema (BNBO/SINESP)",
+                                "Encaminha para DEAM ou patrulha"
+                            ]
+                        },
+                        {
+                            title: "DEAM / Delegacia Estadual",
+                            items: [
+                                "Acolhimento humanizado (critério Política Nacional)",
+                                "BO e pedido de MP (Maria da Penha)",
+                                "Encaminha para saúde se houver violência sexual",
+                                "Notificação via BNBO/SINESP",
+                                "Encaminha para SEAS"
+                            ]
+                        },
+                        {
+                            title: "Patrulha Maria da Penha",
+                            items: [
+                                "Fiscaliza medidas protetivas",
+                                "Visitas periódicas",
+                                "Monitoramento ativo",
+                                "Aciona CIOP em caso de descumprimento"
+                            ]
+                        },
+                        {
+                            title: "NUPEVID (PM)",
+                            items: [
+                                "Prevenção",
+                                "Apoio operacional",
+                                "Monitoramento",
+                                "Articulação com SEAS e SESAU"
+                            ]
+                        }
+                    ],
+                    criteria: "Lei Maria da Penha, Plano Estadual, BNBO, Lei 14.899/2024, EGA."
+                },
+                {
+                    id: 4,
+                    title: "Atuação da Saúde (somente unidades ESTADUAIS)",
+                    emoji: "🏥",
+                    content: "Hospital Estadual",
+                    subsections: [
+                        {
+                            title: "Hospital Estadual",
+                            items: [
+                                "Acolhimento humanizado (critério Política Nacional / SESAU)",
+                                "Atendimento clínico",
+                                "Registro e notificação compulsória",
+                                "Protocolo de violência sexual (SESAU):",
+                                "  ├─ Coleta de vestígios",
+                                "  ├─ PEP 28 dias",
+                                "  ├─ Contracepção de emergência",
+                                "  └─ Profilaxias",
+                                "Encaminhamento para delegacia (cadeia de custódia)",
+                                "Encaminhamento para SEAS (apoio psicossocial)"
+                            ]
+                        }
+                    ],
+                    criteria: "Documentos da SESAU (protocolos), Portarias do Ministério da Saúde, Política Nacional."
+                },
+                {
+                    id: 5,
+                    title: "Atuação da Assistência Social (SEAS – nível estadual)",
+                    emoji: "🤝",
+                    content: "SEAS",
+                    nodes: [
+                        "Atendimento psicossocial",
+                        "Avaliação de vulnerabilidade",
+                        "Encaminhamentos",
+                        "Articulação estadual com municípios",
+                        "Programas estaduais (acolhimento)",
+                        "Monitoramento estadual da rede"
+                    ],
+                    criteria: "Política Nacional, Plano Estadual (eixo de proteção e acolhimento)."
+                },
+                {
+                    id: 6,
+                    title: "Medidas Protetivas",
+                    emoji: "🛡️",
+                    content: "DEAM/Delegacia envia pedido → Judiciário concede MP",
+                    nodes: [
+                        "PM Patrulha Maria da Penha fiscaliza",
+                        "CIOP monitora chamadas",
+                        "NUPEVID apoia",
+                        "SEAS apoia psicossocialmente",
+                        "Estado deve monitorar reincidência (critério Plano Estadual)"
+                    ],
+                    criteria: "Lei Maria da Penha | Lei 14.894/2024 | Plano Estadual | EGA"
+                },
+                {
+                    id: 7,
+                    title: "Articulação Intersetorial (Dever do Estado)",
+                    emoji: "🔗",
+                    content: "SESDEC + SESAU + SEAS",
+                    nodes: [
+                        "Fluxo integrado formal",
+                        "Protocolos comuns",
+                        "Reuniões mensais",
+                        "Comitê estadual (critério: Plano Estadual)",
+                        "Monitoramento por indicadores",
+                        "Análise do SINESP (critério Lei 14.899/2024)"
+                    ],
+                    criteria: "EGA, Plano Estadual, Política Nacional."
+                },
+                {
+                    id: 8,
+                    title: "Monitoramento Estadual (GESTÃO E GOVERNANÇA)",
+                    emoji: "📊",
+                    content: "Estado deve monitorar:",
+                    nodes: [
+                        "Feminicídios",
+                        "Reincidência",
+                        "Cumprimento das MPs",
+                        "Tempo-resposta",
+                        "Qualidade do atendimento",
+                        "Dados do SINESP",
+                        "Execução do Fundo Estadual"
+                    ],
+                    criteria: "EGA, Lei 14.899/2024, Plano Estadual, SUSP."
+                }
+            ]
+        };
+
+        function renderFlowchart() {
+            const flowchart = document.getElementById('flowchart');
+            let html = '<div class="flow-node" style="text-align: center; background: #eff6ff; color: #1e40af; font-size: 1.125rem; border-color: #3b82f6; font-weight: 600; margin-left: 0;"><strong>MULHER BUSCA AJUDA</strong></div>';
+            html += '<div class="arrow">↓</div>';
+
+            flowData.sections.forEach((section, index) => {
+                html += `
+                    <div class="flow-section" style="animation-delay: ${index * 0.05}s">
+                        <div class="section-title" onclick="toggleSection(${section.id})">
+                            <span class="emoji">${section.emoji}</span>
+                            <span>${section.id}. ${section.title}</span>
+                        </div>
+                        <div class="flow-content" id="section-${section.id}">
+                            <div class="flow-node">
+                                <div class="node-title">${section.content}</div>
+                                <div class="node-content">
+                `;
+
+                if (section.nodes) {
+                    section.nodes.forEach(node => {
+                        html += `<div class="sub-node">${node}</div>`;
+                    });
+                }
+
+                if (section.subsections) {
+                    section.subsections.forEach(subsection => {
+                        html += `<div class="node-title" style="margin-top: 1.25rem; font-size: 0.9375rem;">${subsection.title}</div>`;
+                        subsection.items.forEach(item => {
+                            html += `<div class="sub-node">${item}</div>`;
+                        });
+                    });
+                }
+
+                html += `
+                                    <div class="criteria">
+                                        <strong>Critérios:</strong> ${section.criteria}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (index < flowData.sections.length - 1) {
+                    html += '<div class="arrow">↓</div>';
+                }
+            });
+
+            flowchart.innerHTML = html;
+        }
+
+        function toggleSection(id) {
+            const section = document.getElementById(`section-${id}`);
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        function expandAll() {
+            flowData.sections.forEach(section => {
+                document.getElementById(`section-${section.id}`).style.display = 'block';
+            });
+        }
+
+        function collapseAll() {
+            flowData.sections.forEach(section => {
+                document.getElementById(`section-${section.id}`).style.display = 'none';
+            });
+        }
+
+        function showVisualFlow() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <h2 style="text-align: center; color: #1e293b; margin-bottom: 2rem; font-size: 1.5rem; font-weight: 600;">Fluxograma Visual Integrado</h2>
+                <div class="visual-flow">
+                    <div class="flow-box" style="background: #dbeafe; color: #1e40af; font-size: 1rem; margin: 0 auto; max-width: 280px; border-color: #3b82f6;">
+                        MULHER BUSCA AJUDA
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">1. PORTAS DE ENTRADA</h3>
+                    <div class="flow-row">
+                        <div class="flow-box security">CIOP/190<br><small>Segurança</small></div>
+                        <div class="flow-box security">PM/PMP<br><small>Segurança</small></div>
+                        <div class="flow-box security">DEAM/DP<br><small>Segurança</small></div>
+                        <div class="flow-box health">Hospital Est.<br><small>Saúde</small></div>
+                        <div class="flow-box social">SEAS<br><small>Assistência</small></div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">2. AVALIAÇÃO DE RISCO</h3>
+                    <div class="flow-row">
+                        <div class="flow-box security">Segurança → risco imediato</div>
+                        <div class="flow-box health">Saúde → risco clínico</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">3. ATENDIMENTO E PROCEDIMENTOS</h3>
+                    <div class="flow-row">
+                        <div class="flow-box security">Segurança Pública<br><small>BO/MP/BNBO</small></div>
+                        <div class="flow-box health">Saúde Estadual<br><small>Protocolo SESAU</small></div>
+                        <div class="flow-box social">Assistência Social<br><small>Suporte Psicossocial</small></div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">4. MEDIDAS PROTETIVAS</h3>
+                    <div class="flow-box" style="margin: 0 auto; max-width: 480px;">
+                        Delegacia → Judiciário → PM/PMP → CIOP → SEAS
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">5. ARTICULAÇÃO ESTADUAL</h3>
+                    <div class="flow-box" style="margin: 0 auto; max-width: 360px;">
+                        SESDEC ↔ SESAU ↔ SEAS
+                    </div>
+                    <div class="arrow">↓</div>
+                    
+                    <h3 style="text-align: center; margin: 1.5rem 0 1rem; font-size: 1rem; font-weight: 600; color: #475569;">6. MONITORAMENTO ESTADUAL</h3>
+                    <div class="flow-box" style="margin: 0 auto; max-width: 600px;">
+                        Feminicídios | Reincidência | MPs | Tempo-resposta | Fundo Estadual
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fef2f2; border-color: #fecaca;"></div>
+                        <span>Segurança Pública</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f0fdf4; border-color: #bbf7d0;"></div>
+                        <span>Saúde</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fffbeb; border-color: #fed7aa;"></div>
+                        <span>Assistência Social</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function showLegend() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <h2 style="text-align: center; color: #1e293b; margin-bottom: 2rem; font-size: 1.5rem; font-weight: 600;">Informações do Sistema</h2>
+                <div style="line-height: 1.8; color: #475569;">
+                    <h3 style="color: #1e293b; font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Siglas e Abreviações</h3>
+                    <ul style="margin-left: 1.25rem; margin-bottom: 2rem;">
+                        <li><strong>CIOP:</strong> Centro Integrado de Operações</li>
+                        <li><strong>DEAM:</strong> Delegacia Especializada de Atendimento à Mulher</li>
+                        <li><strong>PMP:</strong> Patrulha Maria da Penha</li>
+                        <li><strong>NUPEVID:</strong> Núcleo de Prevenção à Violência Doméstica</li>
+                        <li><strong>SEAS:</strong> Secretaria de Estado de Assistência Social</li>
+                        <li><strong>SESAU:</strong> Secretaria de Estado de Saúde</li>
+                        <li><strong>SESDEC:</strong> Secretaria de Estado de Segurança Pública</li>
+                        <li><strong>MP:</strong> Medida Protetiva</li>
+                        <li><strong>BO:</strong> Boletim de Ocorrência</li>
+                        <li><strong>BNBO:</strong> Banco Nacional de Boletins de Ocorrência</li>
+                        <li><strong>SINESP:</strong> Sistema Nacional de Informações de Segurança Pública</li>
+                        <li><strong>EGA:</strong> Estatuto Geral de Atendimento</li>
+                        <li><strong>PEP:</strong> Profilaxia Pós-Exposição</li>
+                    </ul>
+                    
+                    <h3 style="color: #1e293b; font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Legislação Base</h3>
+                    <ul style="margin-left: 1.25rem; margin-bottom: 2rem;">
+                        <li>Lei Maria da Penha (Lei 11.340/2006)</li>
+                        <li>Lei 14.894/2024</li>
+                        <li>Lei 14.899/2024</li>
+                        <li>Política Nacional de Enfrentamento à Violência contra as Mulheres</li>
+                        <li>Plano Estadual de Políticas para as Mulheres</li>
+                    </ul>
+                    
+                    <h3 style="color: #1e293b; font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Objetivos do Sistema</h3>
+                    <ul style="margin-left: 1.25rem;">
+                        <li>Proteção imediata da mulher em situação de violência</li>
+                        <li>Evitar revitimização</li>
+                        <li>Atendimento humanizado e integrado</li>
+                        <li>Monitoramento contínuo e prevenção</li>
+                        <li>Articulação intersetorial efetiva</li>
+                    </ul>
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function searchFlow() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const flowchart = document.getElementById('flowchart');
+            const content = flowchart.innerHTML;
+            
+            // Remove highlights anteriores
+            const cleanContent = content.replace(/<span class="highlight">(.*?)<\/span>/g, '$1');
+            
+            if (input.length > 2) {
+                const regex = new RegExp(`(${input})`, 'gi');
+                const highlighted = cleanContent.replace(regex, '<span class="highlight">$1</span>');
+                flowchart.innerHTML = highlighted;
+                
+                // Expande seções com resultados
+                expandAll();
+            } else {
+                flowchart.innerHTML = cleanContent;
+            }
+        }
+
+        function resetHighlight() {
+            document.getElementById('searchInput').value = '';
+            renderFlowchart();
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Inicializar
+        renderFlowchart();
+    </script>
+</body>
+</html>
